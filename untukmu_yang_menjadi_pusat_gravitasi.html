@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Observasi Kosmik — Pusat Gravitasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara ambient luar angkasa opsional -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#04060e',
+                            900: '#090d1f',
+                            800: '#111836',
+                        },
+                        cosmic: {
+                            blue: '#38bdf8',
+                            indigo: '#818cf8',
+                            gold: '#fbbf24',
+                            amber: '#f59e0b'
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 45s linear infinite',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.7, transform: 'scale(1)' },
+                            '50%': { opacity: 1, transform: 'scale(1.15)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Estetika Deep Space & Planet */
+        body {
+            background-color: #04060e;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Latar belakang nebula radial halus */
+        .nebula-bg {
+            background: 
+                radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(129, 140, 248, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.04) 0%, transparent 60%),
+                linear-gradient(180deg, #04060e 0%, #090d1f 100%);
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(13, 19, 43, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-pill {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        /* Planet Utama CSS dengan Atmosfer & Tekstur Permukaan */
+        .planet-sphere {
+            position: relative;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, 
+                #93c5fd 0%, 
+                #3b82f6 25%, 
+                #312e81 62%, 
+                #0f172a 92%, 
+                #020617 100%);
+            box-shadow: 
+                inset -22px -22px 45px rgba(2, 6, 23, 0.9),
+                inset 8px 8px 24px rgba(251, 191, 36, 0.35),
+                0 0 45px rgba(56, 189, 248, 0.35),
+                0 0 90px rgba(129, 140, 248, 0.2);
+            overflow: hidden;
+        }
+
+        /* Pita awan planet yang berotasi pelan */
+        .planet-bands {
+            position: absolute;
+            inset: -20%;
+            background: repeating-linear-gradient(
+                -18deg,
+                rgba(255, 255, 255, 0.03) 0px,
+                rgba(255, 255, 255, 0.03) 12px,
+                rgba(251, 191, 36, 0.06) 14px,
+                rgba(56, 189, 248, 0.08) 28px,
+                transparent 32px,
+                transparent 48px
+            );
+            filter: blur(3px);
+            animation: bandDrift 28s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes bandDrift {
+            0% { transform: translateX(-15%) rotate(-10deg); }
+            50% { transform: translateX(15%) rotate(-10deg); }
+            100% { transform: translateX(-15%) rotate(-10deg); }
+        }
+
+        /* Cincin Planet */
+        .planet-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 175%;
+            height: 44%;
+            transform: translate(-50%, -50%) rotate(-22deg);
+            border-radius: 50%;
+            border: 10px solid rgba(251, 191, 36, 0.22);
+            box-shadow: 
+                0 0 18px rgba(251, 191, 36, 0.2),
+                inset 0 0 12px rgba(56, 189, 248, 0.3);
+            pointer-events: none;
+        }
+
+        .planet-ring-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 148%;
+            height: 36%;
+            transform: translate(-50%, -50%) rotate(-22deg);
+            border-radius: 50%;
+            border: 2px solid rgba(147, 197, 253, 0.35);
+            pointer-events: none;
+        }
+
+        /* Waypoint Pulse */
+        .waypoint-dot {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .waypoint-dot:hover {
+            transform: translate(-50%, -50%) scale(1.35);
+        }
+
+        /* Transisi Tab */
+        .tab-section {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .tab-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .tab-active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Kursor ketikan */
+        .typing-cursor::after {
+            content: '▋';
+            display: inline-block;
+            margin-left: 3px;
+            color: #fbbf24;
+            animation: blink 1s step-start infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Custom Scrollbar halus jika layar kecil */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(4, 6, 14, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(129, 140, 248, 0.3);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="nebula-bg min-h-screen flex flex-col justify-between relative selection:bg-amber-400/30 selection:text-amber-200">
+
+    <!-- Kanvas Bintang Interaktif, Paralaks & Bintang Jatuh -->
+    <canvas id="spaceCanvas" class="fixed inset-0 w-full h-full pointer-events-auto z-0"></canvas>
+
+    <!-- ===================================================================== -->
+    <!-- 1. LANDING OVERLAY (THE GRAVITY PULL)                                 -->
+    <!-- ===================================================================== -->
+    <div id="landingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 bg-[#04060e]/85 backdrop-blur-md transition-all duration-1000">
+        <div class="max-w-xl w-full text-center space-y-8 animate-float">
+            <!-- Indikator Koordinat Kecil -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-xs font-mono tracking-widest text-sky-300/90 uppercase">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                <span>Sinyal Gravitasi Terdeteksi</span>
+            </div>
+
+            <!-- Kutipan Utama -->
+            <h1 class="text-2xl sm:text-4xl md:text-[42px] font-light leading-snug tracking-tight text-slate-100">
+                “Di antara miliaran objek di semesta ini, <span class="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-indigo-300 to-amber-300">gravitasimu</span> yang paling kuat.”
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-400 font-light max-w-md mx-auto leading-relaxed">
+                Sebuah catatan observasi kecil untuk <span class="text-amber-300 font-medium">[Nama Dia]</span> — dari satelit yang selalu menemukan arah pulang di lintasanmu.
+            </p>
+
+            <!-- Tombol Masuk -->
+            <div class="pt-2">
+                <button id="startOrbitBtn" class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-sky-500/20 via-indigo-500/25 to-amber-500/20 hover:from-sky-500/30 hover:to-amber-500/30 border border-sky-400/40 hover:border-amber-300/70 text-slate-100 font-medium tracking-wide transition-all duration-300 shadow-[0_0_30px_rgba(56,189,248,0.2)] hover:shadow-[0_0_40px_rgba(251,191,36,0.35)] active:scale-95">
+                    <span>Mulai Orbit</span>
+                    <svg class="w-4 h-4 text-amber-300 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="absolute bottom-6 text-[11px] font-mono text-slate-500 tracking-widest uppercase">
+            Sistem Navigasi Antariksa • Klik untuk mengaktifkan audio ambient
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER HUD TOP BAR                                                    -->
+    <!-- ===================================================================== -->
+    <header class="relative z-20 w-full px-4 sm:px-8 pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+        <!-- Identitas Sistem -->
+        <div class="pointer-events-auto flex items-center gap-3 glass-pill px-4 py-2 rounded-full">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></div>
+            <div class="text-xs font-mono tracking-wider text-slate-300">
+                OBJEK: <span class="text-amber-300 font-bold">[NAMA DIA]</span>
+            </div>
+        </div>
+
+        <!-- Kontrol Interaktif: Bintang Jatuh & Suara -->
+        <div class="pointer-events-auto flex items-center gap-2">
+            <button id="triggerMeteorBtn" title="Panggil Bintang Jatuh" class="glass-pill hover:bg-slate-800/80 text-xs font-mono text-sky-300 hover:text-amber-300 px-3.5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95">
+                <span>✦</span>
+                <span class="hidden sm:inline">Bintang Jatuh</span>
+            </button>
+
+            <button id="audioToggleBtn" title="Suara Ambient Luar Angkasa" class="glass-pill hover:bg-slate-800/80 text-xs font-mono text-slate-300 px-3.5 py-2 rounded-full flex items-center gap-2 transition-all active:scale-95">
+                <span id="audioIcon">🔇</span>
+                <span id="audioLabel" class="hidden sm:inline">Ambient: Off</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN INTERACTIVE STAGE                                                -->
+    <!-- ===================================================================== -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-4 sm:py-6 w-full max-w-6xl mx-auto">
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: ORBIT & PLANET (TAMPILAN UTAMA)                           -->
+        <!-- ================================================================= -->
+        <section id="view-orbit" class="tab-section tab-active flex-col items-center justify-center w-full my-auto">
+            
+            <!-- Petunjuk Interaksi Singkat -->
+            <div class="text-center mb-2 sm:mb-4 pointer-events-none">
+                <p class="text-xs font-mono uppercase tracking-[0.2em] text-sky-300/80">Lintasan Orbit Aktif</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Ketuk titik cahaya di sepanjang lintasan orbit untuk membuka catatan momen</p>
+            </div>
+
+            <!-- Area Visual Orbit & Planet -->
+            <div id="orbitStage" class="relative w-[300px] h-[300px] sm:w-[410px] sm:h-[410px] md:w-[460px] md:h-[460px] flex items-center justify-center my-2">
+                
+                <!-- Garis Orbit Terluar (Dekoratif) -->
+                <div class="absolute inset-2 rounded-full border border-dashed border-slate-700/40 pointer-events-none"></div>
+
+                <!-- Garis Lintasan Orbit Utama (Tempat Satelit & Waypoints) -->
+                <div id="mainOrbitTrack" class="absolute inset-7 sm:inset-9 rounded-full border border-sky-400/30 shadow-[0_0_25px_rgba(56,189,248,0.1)] pointer-events-none"></div>
+
+                <!-- Garis Orbit Dalam -->
+                <div class="absolute inset-20 sm:inset-24 rounded-full border border-indigo-400/15 pointer-events-none"></div>
+
+                <!-- PLANET UTAMA DI TENGAH -->
+                <div class="relative w-32 h-32 sm:w-44 sm:h-44 md:w-48 md:h-48 flex items-center justify-center z-10 group cursor-pointer" onclick="switchTab('profile')" title="Lihat Profil Planet">
+                    <!-- Cahaya Aura Belakang Planet -->
+                    <div class="absolute -inset-4 rounded-full bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-amber-400/20 blur-xl group-hover:scale-110 transition-transform duration-700"></div>
+                    
+                    <!-- Cincin Belakang -->
+                    <div class="planet-ring-inner"></div>
+                    
+                    <!-- Bola Planet -->
+                    <div class="planet-sphere w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-105">
+                        <div class="planet-bands"></div>
+                        <!-- Label Halus Saat Hover -->
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-[11px] font-mono tracking-widest uppercase bg-slate-950/70 px-3 py-1 rounded-full text-amber-200 border border-amber-300/30 backdrop-blur-sm">
+                            [Nama Dia]
+                        </span>
+                    </div>
+
+                    <!-- Cincin Depan -->
+                    <div class="planet-ring"></div>
+                </div>
+
+                <!-- SATELIT YANG BERGERAK REAL-TIME (Digerakkan oleh JS) -->
+                <div id="satelliteMarker" class="absolute z-20 pointer-events-none -translate-x-1/2 -translate-y-1/2" style="left: 50%; top: 10%;">
+                    <div class="relative flex items-center justify-center">
+                        <span class="absolute w-6 h-6 rounded-full bg-amber-400/30 animate-ping"></span>
+                        <div class="w-3.5 h-3.5 rounded-full bg-amber-300 border-2 border-white shadow-[0_0_15px_#fbbf24]"></div>
+                        <span class="absolute top-4 left-3 whitespace-nowrap text-[10px] font-mono text-amber-200/90 bg-slate-950/80 px-1.5 py-0.5 rounded border border-amber-400/20">
+                            Satelitmu
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 3 WAYPOINTS INTERAKTIF DI SEPANJANG GARIS ORBIT -->
+                <!-- Waypoint 1: First Sighting (Sudut -45 deg / Kanan Atas) -->
+                <button onclick="openWaypoint(0)" class="waypoint-dot absolute z-30 -translate-x-1/2 -translate-y-1/2 group focus:outline-none" style="left: 79.5%; top: 20.5%;" aria-label="First Sighting">
+                    <span class="absolute -inset-2 rounded-full bg-sky-400/30 animate-pulse-glow"></span>
+                    <span class="relative flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-900 border-2 border-sky-400 text-sky-300 text-xs font-mono font-bold shadow-[0_0_15px_rgba(56,189,248,0.6)] group-hover:bg-sky-400 group-hover:text-slate-950 transition-colors">
+                        01
+                    </span>
+                    <span class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-sky-200 bg-slate-900/90 px-2.5 py-0.5 rounded-full border border-sky-400/30 shadow-lg">
+                        First Sighting
+                    </span>
+                </button>
+
+                <!-- Waypoint 2: Gravitational Lock (Sudut 90 deg / Bawah) -->
+                <button onclick="openWaypoint(1)" class="waypoint-dot absolute z-30 -translate-x-1/2 -translate-y-1/2 group focus:outline-none" style="left: 50%; top: 91.5%;" aria-label="Gravitational Lock">
+                    <span class="absolute -inset-2 rounded-full bg-indigo-400/30 animate-pulse-glow"></span>
+                    <span class="relative flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-900 border-2 border-indigo-400 text-indigo-300 text-xs font-mono font-bold shadow-[0_0_15px_rgba(129,140,248,0.6)] group-hover:bg-indigo-400 group-hover:text-slate-950 transition-colors">
+                        02
+                    </span>
+                    <span class="absolute top-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-indigo-200 bg-slate-900/90 px-2.5 py-0.5 rounded-full border border-indigo-400/30 shadow-lg">
+                        Gravitational Lock
+                    </span>
+                </button>
+
+                <!-- Waypoint 3: Current Orbit (Sudut 215 deg / Kiri Atas) -->
+                <button onclick="openWaypoint(2)" class="waypoint-dot absolute z-30 -translate-x-1/2 -translate-y-1/2 group focus:outline-none" style="left: 16%; top: 26%;" aria-label="Current Orbit">
+                    <span class="absolute -inset-2 rounded-full bg-amber-400/30 animate-pulse-glow"></span>
+                    <span class="relative flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-900 border-2 border-amber-400 text-amber-300 text-xs font-mono font-bold shadow-[0_0_15px_rgba(251,191,36,0.6)] group-hover:bg-amber-400 group-hover:text-slate-950 transition-colors">
+                        03
+                    </span>
+                    <span class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-amber-200 bg-slate-900/90 px-2.5 py-0.5 rounded-full border border-amber-400/30 shadow-lg">
+                        Current Orbit
+                    </span>
+                </button>
+            </div>
+
+            <!-- Status Telemetri Mini di Bawah Orbit -->
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-slate-400">
+                <span class="px-3 py-1 rounded-full bg-slate-900/60 border border-slate-800">JARAK ORBIT: <strong class="text-sky-300">SELALU TEPAT</strong></span>
+                <span class="px-3 py-1 rounded-full bg-slate-900/60 border border-slate-800">STATUS: <strong class="text-amber-300">MENGAGUMI DALAM DIAM</strong></span>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: PROFIL PLANET (ASTRONOMICAL PROFILE)                      -->
+        <!-- ================================================================= -->
+        <section id="view-profile" class="tab-section tab-hidden flex-col items-center w-full max-w-4xl my-auto">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full relative overflow-hidden">
+                <!-- Dekorasi Sudut HUD -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-700/50">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Laporan Observasi Astronomi // #01</span>
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-white mt-1">Profil Objek: <span class="text-amber-300">[Nama Dia]</span></h2>
+                    </div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-400/30 text-xs font-mono text-sky-300 self-start">
+                        <span>KELAS: RARE CELESTIAL BODY</span>
+                    </div>
+                </div>
+
+                <!-- Grid Data Astronomi -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6">
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/90">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">Nama Objek</div>
+                        <div class="text-base font-semibold text-amber-300 mt-1">[Nama Lengkap / Panggilan]</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/90">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">Klasifikasi</div>
+                        <div class="text-base font-semibold text-sky-300 mt-1">One in a Billion</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/90">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">Suhu Permukaan</div>
+                        <div class="text-base font-semibold text-rose-300 mt-1">Hangat saat tersenyum</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/90">
+                        <div class="text-[11px] font-mono text-slate-400 uppercase">Atmosfer</div>
+                        <div class="text-base font-semibold text-indigo-300 mt-1">Menenangkan & Teduh</div>
+                    </div>
+                </div>
+
+                <!-- Catatan Observasi Lapangan -->
+                <div class="mt-6 space-y-4">
+                    <h3 class="text-sm font-mono uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        Catatan Observasi Satelit (Hal-Hal Kecil yang Tertangkap Radar)
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-2xl bg-gradient-to-b from-slate-800/40 to-slate-900/60 border border-slate-700/40 hover:border-sky-400/40 transition-colors">
+                            <div class="text-sky-300 font-mono text-xs mb-1.5">01 // CARA BERCERITA</div>
+                            <p class="text-sm text-slate-300 leading-relaxed font-light">
+                                Ada antusiasme yang tulus setiap kali kamu membahas hal-hal yang kamu sukai. Tanpa sadar, itu selalu berhasil bikin hari orang di sekitarmu ikut cerah.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-gradient-to-b from-slate-800/40 to-slate-900/60 border border-slate-700/40 hover:border-indigo-400/40 transition-colors">
+                            <div class="text-indigo-300 font-mono text-xs mb-1.5">02 // KETENANGAN</div>
+                            <p class="text-sm text-slate-300 leading-relaxed font-light">
+                                Di tengah riuhnya dunia yang serba buru-buru, kehadiranmu punya frekuensi yang tenang—seperti melihat langit malam yang bersih dari polusi cahaya.
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-gradient-to-b from-slate-800/40 to-slate-900/60 border border-slate-700/40 hover:border-amber-400/40 transition-colors">
+                            <div class="text-amber-300 font-mono text-xs mb-1.5">03 // KETULUSAN</div>
+                            <p class="text-sm text-slate-300 leading-relaxed font-light">
+                                Kamu tidak pernah berusaha menjadi orang lain untuk terlihat bersinar. Kamu bersinar karena kamu menjadi dirimu sendiri sepenuhnya.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: RASI BINTANG (CONSTELLATION OF REASONS)                   -->
+        <!-- ================================================================= -->
+        <section id="view-constellation" class="tab-section tab-hidden flex-col items-center w-full max-w-5xl my-auto">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 w-full">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-widest text-amber-300">Peta Langit Personal // #02</span>
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-white mt-1">Rasi Bintang Kekaguman</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Klik setiap bintang di peta langit untuk membaca alasan di baliknya</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Kanvas Interaktif Rasi Bintang (7 kolom) -->
+                    <div class="lg:col-span-7 relative w-full h-[270px] sm:h-[320px] rounded-2xl bg-[#040713]/90 border border-slate-800 overflow-hidden shadow-inner">
+                        <canvas id="constellationCanvas" class="w-full h-full cursor-pointer"></canvas>
+                        <div class="absolute bottom-3 left-3 text-[10px] font-mono text-slate-500 pointer-events-none">
+                            KONSTELASI: [INISIAL / NAMA DIA] • 5 TITIK CAHAYA
+                        </div>
+                    </div>
+
+                    <!-- Panel Penjelasan Bintang Terpilih (5 kolom) -->
+                    <div class="lg:col-span-5 flex flex-col justify-between h-full bg-slate-900/75 border border-slate-800/90 rounded-2xl p-6 min-h-[240px]">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span id="starBadge" class="px-3 py-1 rounded-full text-xs font-mono bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                                    Bintang ★ 01 / 05
+                                </span>
+                                <div class="flex gap-1.5" id="starDotsNav">
+                                    <!-- Indikator 5 titik diisi JS -->
+                                </div>
+                            </div>
+
+                            <h3 id="starTitle" class="text-xl font-semibold text-white mt-4">
+                                Senyum yang Menular
+                            </h3>
+                            <p id="starDesc" class="text-sm sm:text-base text-slate-300 font-light leading-relaxed mt-3">
+                                Cara kamu tersenyum seolah memberi tahu semesta bahwa semuanya akan baik-baik saja. Itu salah satu pemandangan favorit yang selalu layak dikagumi.
+                            </p>
+                        </div>
+
+                        <div class="pt-5 mt-5 border-t border-slate-800 flex items-center justify-between">
+                            <button onclick="prevStar()" class="text-xs font-mono text-slate-400 hover:text-sky-300 transition-colors px-2 py-1">
+                                ← Sebelumnya
+                            </button>
+                            <button onclick="nextStar()" class="text-xs font-mono text-amber-300 hover:text-amber-200 transition-colors px-2 py-1">
+                                Bintang Berikutnya →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: TRANSMISI (COSMIC SIGNAL / PESAN UTAMA)                   -->
+        <!-- ================================================================= -->
+        <section id="view-transmission" class="tab-section tab-hidden flex-col items-center w-full max-w-3xl my-auto">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 w-full relative border-amber-400/20">
+                <!-- Header Transmisi Radio -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-700/60">
+                    <div class="flex items-center gap-3">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-400"></span>
+                        </span>
+                        <div>
+                            <div class="text-xs font-mono uppercase tracking-widest text-amber-300">Incoming Cosmic Transmission</div>
+                            <div class="text-[11px] font-mono text-slate-400">FREKUENSI: 1420.405 MHz • ENKRIPSI: TULUS</div>
+                        </div>
+                    </div>
+
+                    <button id="replayTypewriterBtn" class="px-3.5 py-1.5 rounded-full text-xs font-mono bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-600/50 transition-all active:scale-95 flex items-center gap-1.5">
+                        <span>↻</span>
+                        <span>Putar Ulang Transmisi</span>
+                    </button>
+                </div>
+
+                <!-- Isi Pesan Typewriter -->
+                <div class="py-6 sm:py-8 min-h-[220px]">
+                    <p id="transmissionText" class="text-base sm:text-lg text-slate-200 font-light leading-relaxed whitespace-pre-line typing-cursor"></p>
+                </div>
+
+                <!-- Footer Kode Satelit -->
+                <div class="pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-slate-400">
+                    <span>Observed &amp; charted by Satellite ID: <strong class="text-sky-300">ORBIT-01</strong></span>
+                    <span class="text-slate-500">Untuk: [Nama Dia] • Tanpa Batas Waktu</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- BOTTOM NAVIGATION DOCK                                                -->
+    <!-- ===================================================================== -->
+    <nav class="relative z-20 w-full px-4 pb-5 pt-2 flex justify-center">
+        <div class="glass-pill p-1.5 rounded-full flex items-center gap-1 sm:gap-2 shadow-2xl">
+            <button onclick="switchTab('orbit')" id="nav-orbit" class="nav-btn px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-sky-500/25 text-sky-200 border border-sky-400/40 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
+                🪐 Orbit Utama
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent">
+                🔭 Profil Planet
+            </button>
+            <button onclick="switchTab('constellation')" id="nav-constellation" class="nav-btn px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent">
+                ✨ Rasi Bintang
+            </button>
+            <button onclick="switchTab('transmission')" id="nav-transmission" class="nav-btn px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-slate-400 hover:text-slate-200 transition-all border border-transparent">
+                📡 Transmisi
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL WAYPOINT (GLASSMORPHISM POP-UP SAAT TITIK ORBIT DIKLIK)         -->
+    <!-- ===================================================================== -->
+    <div id="waypointModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm transition-opacity">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-7 relative transform transition-all scale-100 border-sky-400/30">
+            <button onclick="closeWaypointModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors" aria-label="Tutup">
+                ✕
+            </button>
+
+            <div id="wpTag" class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider bg-sky-400/15 text-sky-300 border border-sky-400/30">
+                WAYPOINT 01
+            </div>
+
+            <h3 id="wpTitle" class="text-2xl font-semibold text-white mt-3">
+                First Sighting
+            </h3>
+            <div id="wpDate" class="text-xs font-mono text-amber-300/90 mt-1">
+                Koordinat Waktu: [Tanggal / Bulan Pertama Kenal]
+            </div>
+
+            <p id="wpStory" class="text-sm sm:text-base text-slate-300 font-light leading-relaxed mt-4">
+                Cerita momen di sini.
+            </p>
+
+            <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-slate-400">
+                <span id="wpMood">♪ Soundtrack: [Judul Lagu Kenangan]</span>
+                <button onclick="closeWaypointModal()" class="text-sky-300 hover:underline">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION (UNTUK EASTER EGG BINTANG JATUH)                   -->
+    <!-- ===================================================================== -->
+    <div id="meteorToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-4 transition-all duration-500">
+        <div class="glass-panel px-5 py-3 rounded-2xl border border-amber-400/40 shadow-[0_0_25px_rgba(251,191,36,0.25)] flex items-center gap-3">
+            <span class="text-xl">🌠</span>
+            <div>
+                <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300">Permohonan Kosmik Tertangkap!</div>
+                <div id="meteorToastText" class="text-xs sm:text-sm text-slate-100 font-medium">
+                    Semoga hal-hal baik selalu menemukan jalan menuju harimu, [Nama Dia].
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT INTERAKTIF                                                 -->
+    <!-- ===================================================================== -->
+    <script>
+        /* -------------------------------------------------------------------
+           1. DATA KONTEN PERSONAL (MUDAH DIEDIT & DISESUAIKAN)
+        ------------------------------------------------------------------- */
+        const waypointsData = [
+            {
+                tag: "TITIK ORBIT 01 // PERTEMUAN AWAL",
+                title: "First Sighting",
+                date: "Koordinat Waktu: [Isi Tanggal / Momen Pertama Bertemu]",
+                story: "Hari di mana radar semestaku pertama kali menangkap keberadaanmu. Awalnya terlihat seperti perjumpaan biasa, tapi entah kenapa ada sesuatu darimu yang langsung meninggalkan jejak cahaya di ingatan.",
+                mood: "♪ Lagu: [Judul Lagu yang Mengingatkan Padanya]",
+                colorClass: "sky"
+            },
+            {
+                tag: "TITIK ORBIT 02 // TARIKAN GRAVITASI",
+                title: "Gravitational Lock",
+                date: "Koordinat Waktu: [Isi Momen Spesifik Kalian]",
+                story: "Momen ketika aku sadar bahwa kekaguman ini bukan sekadar kebetulan. Dari cara kamu berbicara, bersikap, hingga hal-hal kecil yang kamu lakukan—semuanya perlahan menarikku masuk ke dalam orbitmu.",
+                mood: "✦ Status: Tertarik Sepenuhnya",
+                colorClass: "indigo"
+            },
+            {
+                tag: "TITIK ORBIT 03 // LINTASAN SAAT INI",
+                title: "Current Orbit",
+                date: "Koordinat Waktu: Hari Ini & Seterusnya",
+                story: "Di sinilah aku sekarang—mengorbit di jarak yang nyaman dan tepat. Tidak terburu-buru, tidak menuntut apa pun, hanya bersyukur bisa melihatmu terus bersinar dan tumbuh menjadi versi terbaik dirimu.",
+                mood: "🛰️ Posisi: Mengagumi dari Jarak Aman",
+                colorClass: "amber"
+            }
+        ];
+
+        const constellationStars = [
+            {
+                title: "Senyum yang Menular",
+                desc: "Cara kamu tersenyum seolah memberi tahu semesta bahwa semuanya akan baik-baik saja. Itu salah satu pemandangan favorit yang selalu layak dikagumi.",
+                xRatio: 0.20, yRatio: 0.30
+            },
+            {
+                title: "Ketulusan dalam Hal Kecil",
+                desc: "Kamu selalu memperhatikan detail-detail sederhana yang sering terlewat oleh orang lain. Kebaikanmu terasa begitu alami dan tidak pernah dibuat-buat.",
+                xRatio: 0.38, yRatio: 0.68
+            },
+            {
+                title: "Energi yang Menenangkan",
+                desc: "Berada di dekatmu atau sekadar berbincang singkat selalu membawa rasa teduh. Kamu punya cara sendiri untuk membuat suasana terasa lebih ringan.",
+                xRatio: 0.54, yRatio: 0.25
+            },
+            {
+                title: "Ketangguhanmu",
+                desc: "Aku mengagumi bagaimana kamu tetap melangkah dan menghadapi hari-hari berat dengan kepala tegak, tanpa kehilangan kelembutan hatimu.",
+                xRatio: 0.72, yRatio: 0.65
+            },
+            {
+                title: "Menjadi Dirimu Sendiri",
+                desc: "Alasan terbesar dari semuanya: kamu tidak pernah berpura-pura menjadi siapa pun. Kamu istimewa persis karena kamu adalah [Nama Dia].",
+                xRatio: 0.84, yRatio: 0.32
+            }
+        ];
+
+        const cosmicLetter = `Halo, [Nama Dia].
+
+Jika semesta ini adalah ruang yang luas dan penuh dengan milyaran hal yang datang dan pergi, maka mengenalmu adalah salah satu bagian paling indah yang pernah tercatat di dalamnya.
+
+Halaman kecil ini kubuat sebagai bentuk apresiasi sederhana—layaknya sebuah satelit yang mengabadikan keindahan planet yang ia orbit. Terima kasih sudah hadir dengan segala kebaikan, tawa, dan ketulusanmu.
+
+Teruslah bersinar di lintasamu sendiri. Di mana pun orbitku berada nanti, aku akan selalu mendoakan hal-hal paling baik menyertai setiap langkahmu.
+
+— Dari seseorang yang diam-diam mengagumimu.`;
+
+        const wishMessages = [
+            "Semoga hal-hal baik selalu menemukan jalan menuju harimu, [Nama Dia].",
+            "Bintang jatuh tertangkap! Semoga semua impian yang sedang kamu perjuangkan terwujud satu per satu.",
+            "Terima kasih sudah menjadi alasan seseorang tersenyum hari ini.",
+            "Semesta tahu kamu sudah berusaha keras—semoga bahagiamu selalu berlipat ganda."
+        ];
+
+        /* -------------------------------------------------------------------
+           2. AMBIENT SPACE AUDIO MENGGUNAKAN TONE.JS (OPSIONAL & LEMBUT)
+        ------------------------------------------------------------------- */
+        let isAudioOn = false;
+        let ambientSynth = null;
+        let reverb = null;
+
+        async function toggleSpaceAudio() {
+            const iconEl = document.getElementById('audioIcon');
+            const labelEl = document.getElementById('audioLabel');
+
+            try {
+                if (!isAudioOn) {
+                    await Tone.start();
+                    if (!ambientSynth) {
+                        reverb = new Tone.Reverb({ decay: 8, wet: 0.6 }).toDestination();
+                        ambientSynth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: "sine" },
+                            envelope: { attack: 2.5, decay: 1.5, sustain: 0.6, release: 4 }
+                        }).connect(reverb);
+                        ambientSynth.volume.value = -22; // Sangat lembut di latar
+                    }
+                    // Akor kosmik hangat (Fmaj9 / Cmaj9)
+                    ambientSynth.triggerAttack(["C3", "G3", "B3", "E4", "G4"]);
+                    isAudioOn = true;
+                    iconEl.textContent = "🔊";
+                    labelEl.textContent = "Ambient: On";
+                } else {
+                    if (ambientSynth) {
+                        ambientSynth.releaseAll();
+                    }
+                    isAudioOn = false;
+                    iconEl.textContent = "🔇";
+                    labelEl.textContent = "Ambient: Off";
+                }
+            } catch (e) {
+                console.log("Audio tidak dapat dimulai:", e);
+            }
+        }
+
+        document.getElementById('audioToggleBtn').addEventListener('click', toggleSpaceAudio);
+
+        /* -------------------------------------------------------------------
+           3. LANDING OVERLAY & TRANSISI MASUK
+        ------------------------------------------------------------------- */
+        document.getElementById('startOrbitBtn').addEventListener('click', () => {
+            const overlay = document.getElementById('landingOverlay');
+            overlay.style.opacity = '0';
+            overlay.style.transform = 'scale(1.05)';
+            overlay.style.pointerEvents = 'none';
+            
+            // Luncurkan satu bintang jatuh penyambut saat masuk
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                spawnShootingStar();
+            }, 900);
+        });
+
+        /* -------------------------------------------------------------------
+           4. SIMULASI PERGERAKAN SATELIT MENGORBIT PLANET REAL-TIME
+        ------------------------------------------------------------------- */
+        const satelliteEl = document.getElementById('satelliteMarker');
+        const orbitStage = document.getElementById('orbitStage');
+        const mainOrbitTrack = document.getElementById('mainOrbitTrack');
+        let orbitAngle = -Math.PI / 2; // Mulai dari atas
+
+        function animateSatellite() {
+            if (orbitStage && mainOrbitTrack && satelliteEl) {
+                const stageRect = orbitStage.getBoundingClientRect();
+                const trackRect = mainOrbitTrack.getBoundingClientRect();
+
+                if (stageRect.width > 0 && trackRect.width > 0) {
+                    const radius = trackRect.width / 2;
+                    const centerX = stageRect.width / 2;
+                    const centerY = stageRect.height / 2;
+
+                    const x = centerX + radius * Math.cos(orbitAngle);
+                    const y = centerY + radius * Math.sin(orbitAngle);
+
+                    satelliteEl.style.left = `${x}px`;
+                    satelliteEl.style.top = `${y}px`;
+                }
+            }
+            orbitAngle += 0.0045; // Kecepatan orbit tenang & elegan
+            requestAnimationFrame(animateSatellite);
+        }
+        animateSatellite();
+
+        /* -------------------------------------------------------------------
+           5. MODAL WAYPOINT INTERAKTIF
+        ------------------------------------------------------------------- */
+        const waypointModal = document.getElementById('waypointModal');
+
+        function openWaypoint(index) {
+            const data = waypointsData[index];
+            if (!data) return;
+
+            document.getElementById('wpTag').textContent = data.tag;
+            document.getElementById('wpTitle').textContent = data.title;
+            document.getElementById('wpDate').textContent = data.date;
+            document.getElementById('wpStory').textContent = data.story;
+            document.getElementById('wpMood').textContent = data.mood;
+
+            waypointModal.classList.remove('hidden');
+            waypointModal.classList.add('flex');
+        }
+
+        function closeWaypointModal() {
+            waypointModal.classList.add('hidden');
+            waypointModal.classList.remove('flex');
+        }
+
+        // Tutup modal jika klik area gelap di luar kartu
+        waypointModal.addEventListener('click', (e) => {
+            if (e.target === waypointModal) {
+                closeWaypointModal();
+            }
+        });
+
+        /* -------------------------------------------------------------------
+           6. NAVIGASI TAB UTAMA
+        ------------------------------------------------------------------- */
+        let typewriterTimer = null;
+
+        function switchTab(tabName) {
+            const views = ['orbit', 'profile', 'constellation', 'transmission'];
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                const navBtn = document.getElementById(`nav-${v}`);
+
+                if (v === tabName) {
+                    section.classList.remove('tab-hidden');
+                    section.classList.add('tab-active');
+
+                    navBtn.classList.add('bg-sky-500/25', 'text-sky-200', 'border-sky-400/40', 'shadow-[0_0_15px_rgba(56,189,248,0.2)]');
+                    navBtn.classList.remove('text-slate-400', 'border-transparent');
+                } else {
+                    section.classList.remove('tab-active');
+                    section.classList.add('tab-hidden');
+
+                    navBtn.classList.remove('bg-sky-500/25', 'text-sky-200', 'border-sky-400/40', 'shadow-[0_0_15px_rgba(56,189,248,0.2)]');
+                    navBtn.classList.add('text-slate-400', 'border-transparent');
+                }
+            });
+
+            if (tabName === 'constellation') {
+                resizeConstellationCanvas();
+                drawConstellation();
+            }
+
+            if (tabName === 'transmission') {
+                startTypewriter();
+            }
+        }
+
+        /* -------------------------------------------------------------------
+           7. KANVAS INTERAKTIF RASI BINTANG (CONSTELLATION OF REASONS)
+        ------------------------------------------------------------------- */
+        const cCanvas = document.getElementById('constellationCanvas');
+        const cCtx = cCanvas.getContext('2d');
+        let selectedStarIndex = 0;
+        let starPulsePhase = 0;
+
+        function resizeConstellationCanvas() {
+            const rect = cCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            cCanvas.width = rect.width * dpr;
+            cCanvas.height = rect.height * dpr;
+            cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function updateStarInfoUI(index) {
+            selectedStarIndex = index;
+            const star = constellationStars[index];
+            document.getElementById('starBadge').textContent = `Bintang ★ 0${index + 1} / 0${constellationStars.length}`;
+            document.getElementById('starTitle').textContent = star.title;
+            document.getElementById('starDesc').textContent = star.desc;
+
+            // Render dots indicator
+            const dotsContainer = document.getElementById('starDotsNav');
+            dotsContainer.innerHTML = '';
+            constellationStars.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.className = `w-2 h-2 rounded-full transition-all ${idx === index ? 'bg-amber-400 w-5' : 'bg-slate-600 hover:bg-slate-400'}`;
+                dot.onclick = () => updateStarInfoUI(idx);
+                dotsContainer.appendChild(dot);
+            });
+        }
+
+        function nextStar() {
+            updateStarInfoUI((selectedStarIndex + 1) % constellationStars.length);
+        }
+
+        function prevStar() {
+            updateStarInfoUI((selectedStarIndex - 1 + constellationStars.length) % constellationStars.length);
+        }
+
+        function drawConstellation() {
+            const width = cCanvas.width / (window.devicePixelRatio || 1);
+            const height = cCanvas.height / (window.devicePixelRatio || 1);
+
+            cCtx.clearRect(0, 0, width, height);
+            starPulsePhase += 0.05;
+
+            // Gambar garis penghubung antar bintang
+            cCtx.save();
+            cCtx.beginPath();
+            constellationStars.forEach((star, i) => {
+                const sx = star.xRatio * width;
+                const sy = star.yRatio * height;
+                if (i === 0) cCtx.moveTo(sx, sy);
+                else cCtx.lineTo(sx, sy);
+            });
+            cCtx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
+            cCtx.lineWidth = 1.5;
+            cCtx.setLineDash([4, 4]);
+            cCtx.stroke();
+            cCtx.restore();
+
+            // Gambar tiap titik bintang
+            constellationStars.forEach((star, i) => {
+                const sx = star.xRatio * width;
+                const sy = star.yRatio * height;
+                const isSelected = i === selectedStarIndex;
+
+                // Aura luar
+                const glowRadius = isSelected ? 18 + Math.sin(starPulsePhase) * 4 : 10;
+                const grad = cCtx.createRadialGradient(sx, sy, 1, sx, sy, glowRadius);
+                if (isSelected) {
+                    grad.addColorStop(0, 'rgba(251, 191, 36, 0.9)');
+                    grad.addColorStop(0.5, 'rgba(251, 191, 36, 0.25)');
+                    grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                } else {
+                    grad.addColorStop(0, 'rgba(56, 189, 248, 0.8)');
+                    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                }
+
+                cCtx.fillStyle = grad;
+                cCtx.beginPath();
+                cCtx.arc(sx, sy, glowRadius, 0, Math.PI * 2);
+                cCtx.fill();
+
+                // Inti bintang
+                cCtx.fillStyle = isSelected ? '#fef08a' : '#e0f2fe';
+                cCtx.beginPath();
+                cCtx.arc(sx, sy, isSelected ? 5 : 3.5, 0, Math.PI * 2);
+                cCtx.fill();
+
+                // Label angka kecil
+                cCtx.fillStyle = isSelected ? '#fbbf24' : 'rgba(148, 163, 184, 0.8)';
+                cCtx.font = '11px "Space Mono", monospace';
+                cCtx.fillText(`0${i + 1}`, sx + 10, sy - 8);
+            });
+
+            if (document.getElementById('view-constellation').classList.contains('tab-active')) {
+                requestAnimationFrame(drawConstellation);
+            }
+        }
+
+        // Deteksi klik pada bintang di kanvas
+        cCanvas.addEventListener('click', (e) => {
+            const rect = cCanvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            constellationStars.forEach((star, i) => {
+                const sx = star.xRatio * rect.width;
+                const sy = star.yRatio * rect.height;
+                const dist = Math.hypot(clickX - sx, clickY - sy);
+                if (dist < 28) {
+                    updateStarInfoUI(i);
+                }
+            });
+        });
+
+        updateStarInfoUI(0);
+
+        /* -------------------------------------------------------------------
+           8. EFEK MESIN TIK (TYPEWRITER) UNTUK TRANSMISI PESAN
+        ------------------------------------------------------------------- */
+        function startTypewriter() {
+            const textEl = document.getElementById('transmissionText');
+            if (typewriterTimer) clearInterval(typewriterTimer);
+            
+            textEl.textContent = '';
+            let charIndex = 0;
+
+            typewriterTimer = setInterval(() => {
+                if (charIndex < cosmicLetter.length) {
+                    textEl.textContent += cosmicLetter.charAt(charIndex);
+                    charIndex++;
+                } else {
+                    clearInterval(typewriterTimer);
+                }
+            }, 28); // Kecepatan ketik halus dan nyaman dibaca
+        }
+
+        document.getElementById('replayTypewriterBtn').addEventListener('click', startTypewriter);
+
+        /* -------------------------------------------------------------------
+           9. LATAR BELAKANG DEEP SPACE: BINTANG BERKELAP-KELIP, PARALAKS &
+              EASTER EGG BINTANG JATUH INTERAKTIF
+        ------------------------------------------------------------------- */
+        const spaceCanvas = document.getElementById('spaceCanvas');
+        const sCtx = spaceCanvas.getContext('2d');
+        let stars = [];
+        let shootingStars = [];
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetMouseX = 0;
+        let targetMouseY = 0;
+
+        function initSpaceCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            spaceCanvas.width = window.innerWidth * dpr;
+            spaceCanvas.height = window.innerHeight * dpr;
+            sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const starCount = Math.min(180, Math.floor((window.innerWidth * window.innerHeight) / 7000));
+            stars = [];
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    radius: Math.random() * 1.6 + 0.3,
+                    alpha: Math.random(),
+                    alphaSpeed: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+                    depth: Math.random() * 0.8 + 0.2 // Untuk efek paralaks
+                });
+            }
+        }
+
+        function spawnShootingStar() {
+            const startX = Math.random() * (window.innerWidth * 0.7) + window.innerWidth * 0.15;
+            const startY = Math.random() * (window.innerHeight * 0.35);
+            shootingStars.push({
+                x: startX,
+                y: startY,
+                vx: -(Math.random() * 5 + 6),
+                vy: Math.random() * 3 + 3.5,
+                length: Math.random() * 70 + 60,
+                life: 1.0
+            });
+        }
+
+        function showWishToast() {
+            const toast = document.getElementById('meteorToast');
+            const textEl = document.getElementById('meteorToastText');
+            const randomMsg = wishMessages[Math.floor(Math.random() * wishMessages.length)];
+            textEl.textContent = randomMsg;
+
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 4200);
+        }
+
+        // Trigger manual tombol bintang jatuh
+        document.getElementById('triggerMeteorBtn').addEventListener('click', () => {
+            spawnShootingStar();
+            showWishToast();
+        });
+
+        // Klik pada bintang jatuh di langit
+        spaceCanvas.addEventListener('click', (e) => {
+            const clickX = e.clientX;
+            const clickY = e.clientY;
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const m = shootingStars[i];
+                const dist = Math.hypot(clickX - m.x, clickY - m.y);
+                if (dist < 65) {
+                    shootingStars.splice(i, 1);
+                    showWishToast();
+                    break;
+                }
+            }
+        });
+
+        // Paralaks halus mengikuti gerakan kursor
+        window.addEventListener('mousemove', (e) => {
+            targetMouseX = (e.clientX - window.innerWidth / 2) * 0.03;
+            targetMouseY = (e.clientY - window.innerHeight / 2) * 0.03;
+        });
+
+        function renderSpaceBackground() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            sCtx.clearRect(0, 0, w, h);
+
+            // Smooth interpolation untuk paralaks
+            mouseX += (targetMouseX - mouseX) * 0.05;
+            mouseY += (targetMouseY - mouseY) * 0.05;
+
+            // Gambar bintang latar berkelap-kelip
+            stars.forEach(s => {
+                s.alpha += s.alphaSpeed;
+                if (s.alpha >= 1 || s.alpha <= 0.15) {
+                    s.alphaSpeed *= -1;
+                }
+
+                const drawX = (s.x + mouseX * s.depth + w) % w;
+                const drawY = (s.y + mouseY * s.depth + h) % h;
+
+                sCtx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+                sCtx.beginPath();
+                sCtx.arc(drawX, drawY, s.radius, 0, Math.PI * 2);
+                sCtx.fill();
+            });
+
+            // Munculkan bintang jatuh otomatis secara acak sesekali
+            if (Math.random() < 0.0025 && shootingStars.length < 2) {
+                spawnShootingStar();
+            }
+
+            // Render bintang jatuh
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const m = shootingStars[i];
+                m.x += m.vx;
+                m.y += m.vy;
+                m.life -= 0.012;
+
+                if (m.life <= 0 || m.x < -100 || m.y > h + 100) {
+                    shootingStars.splice(i, 1);
+                    continue;
+                }
+
+                const tailX = m.x - m.vx * (m.length / 8);
+                const tailY = m.y - m.vy * (m.length / 8);
+
+                const grad = sCtx.createLinearGradient(m.x, m.y, tailX, tailY);
+                grad.addColorStop(0, `rgba(254, 240, 138, ${m.life})`);
+                grad.addColorStop(0.4, `rgba(56, 189, 248, ${m.life * 0.5})`);
+                grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+                sCtx.strokeStyle = grad;
+                sCtx.lineWidth = 2.2;
+                sCtx.lineCap = 'round';
+                sCtx.beginPath();
+                sCtx.moveTo(m.x, m.y);
+                sCtx.lineTo(tailX, tailY);
+                sCtx.stroke();
+
+                // Kepala bintang jatuh bercahaya
+                sCtx.fillStyle = `rgba(255, 255, 255, ${m.life})`;
+                sCtx.beginPath();
+                sCtx.arc(m.x, m.y, 2.5, 0, Math.PI * 2);
+                sCtx.fill();
+            }
+
+            requestAnimationFrame(renderSpaceBackground);
+        }
+
+        window.addEventListener('resize', () => {
+            initSpaceCanvas();
+            if (document.getElementById('view-constellation').classList.contains('tab-active')) {
+                resizeConstellationCanvas();
+            }
+        });
+
+        window.onload = function () {
+            initSpaceCanvas();
+            renderSpaceBackground();
+        };
+    </script>
+</body>
+</html>
